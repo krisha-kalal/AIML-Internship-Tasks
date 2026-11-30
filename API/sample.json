@@ -1,0 +1,6 @@
+{
+    "name": "abcd",
+    "age": 25,
+    "contact_no": 9876543210,
+    "schema": "https://json-schema.org/draft/2020-12/schema"
+}
