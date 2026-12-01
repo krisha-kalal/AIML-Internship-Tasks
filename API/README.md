@@ -88,6 +88,14 @@ Writing data to a JSON file in Python involves converting Python objects like di
 1. **json.dump()**
 2. **json.dumps()**
 
+## Send API Keys in Headers
+
+Sending an API key in HTTP headers is the industry-standard method for authenticating API requests securely without exposing sensitive credentials in the URL.
+
+When an application (a script, mobile app, or tool like Postman) communicates with a server over HTTP, every request has two main parts: the body (the actual data being sent) and the headers (metadata about the request, like content type and authentication).
+
+Instead of attaching your secret API key to the end of the web address (e.g., https://example.com), you tuck it inside the HTTP request headers as a key-value pair. The server inspects these headers before processing your request to verify who you are and what you are allowed to access.
+
 --- 
 
 *Notes | Day 33*
