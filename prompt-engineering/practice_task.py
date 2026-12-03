@@ -13,15 +13,6 @@ emails = [
     "The application crashes whenever I upload a file."
 ]
 
-few_shot = """Classify emails into Billing, Technical, or General category. 
-Email: I need a refund for last month's invoice.
-Category: Billing
-Email: Getting a 500 error on login.
-Category: Technical
-Email: What are your support hours?
-Category: General
-Email: """
-
 for i in emails:
     prompt1 = client.models.generate_content(
         model="gemini-2.5-flash",
@@ -37,9 +28,19 @@ for i in emails:
     )
 
     prompt3 = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=f"{few_shot}{i}\nCategory:"
-    )
+    model="gemini-2.5-flash",
+    config=types.GenerateContentConfig(
+        system_instruction="Classify into Billing, Technical, or General."
+    ),
+    contents=[
+        types.Content(role="user", parts=[types.Part.from_text(text="I need a refund for last month's invoice.")]),
+        types.Content(role="model", parts=[types.Part.from_text(text="Billing")]),
+        types.Content(role="user", parts=[types.Part.from_text(text="Getting a 500 error on login.")]),
+        types.Content(role="model", parts=[types.Part.from_text(text="Technical")]),
+        types.Content(role="user", parts=[types.Part.from_text(text="What are your support hours?")]),
+        types.Content(role="model", parts=[types.Part.from_text(text="General")]),
+        types.Content(role="user", parts=[types.Part.from_text(text=i)]),
+    ])
 
     print("Email:", i)
     print("With bare instruction:", prompt1.text)
