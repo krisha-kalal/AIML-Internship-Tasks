@@ -1,0 +1,6 @@
+Cosine Similarity Scores:
+Python is a programming language.: 0.2765065857328841
+Machine learning helps computers learn from data.: 0.7764163414276701
+I enjoy eating pizza.: 0.04322132107562095
+Deep learning uses neural networks.: 0.5042592118237164
+The weather is sunny today.: 0.03372162494786696
