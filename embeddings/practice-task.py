@@ -19,7 +19,6 @@ local_embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-M
 vectors = local_embeddings.embed_documents(sentences)
 query_vector = local_embeddings.embed_query(query)
 scores = cosine_similarity([query_vector], vectors)[0]
-print(len(query_vector), query_vector[:5])
 print("Cosine Similarity Scores:")
 for i, score in enumerate(scores):
     print(f"{sentences[i]}: {score}")
@@ -28,7 +27,6 @@ hosted_embeddings = HuggingFaceEndpointEmbeddings(model="sentence-transformers/a
 vectors = hosted_embeddings.embed_documents(sentences)
 query_vector = hosted_embeddings.embed_query(query)
 scores = cosine_similarity([query_vector], vectors)[0]
-print(len(query_vector), query_vector[:5])
 print("Cosine Similarity Scores:")
 for i, score in enumerate(scores):
     print(f"{sentences[i]}: {score}")
