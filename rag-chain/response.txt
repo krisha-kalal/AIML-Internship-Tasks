@@ -1,0 +1,8 @@
+Answer: According to the Indian Contract Act, 1872, a contract is defined as an agreement which is legally enforceable, whereas all agreements are not contracts. (Source: The-Indian-Contract-Act-1872.pdf, Page 1)
+
+In other words, an agreement which is legally enforceable alone is a contract, while agreements that are not legally enforceable are considered void agreements or voidable agreements. (Source: The-Indian-Contract-Act-1872.pdf, Page 1)
+
+Additionally, the Act defines consideration as "some right, interest, profit or benefit accruing to one party or forbearance, detriment, loss, or responsibility given, suffered or undertaken by the other". (Source: The-Indian-Contract-Act-1872.pdf, Page 7)
+
+Therefore, the definition of a contract under the Indian Contract Act, 1872 is an agreement that is legally enforceable, and consideration is the price paid for an obligation.
+Sources: [{'source_file': 'The-Indian-Contract-Act-1872.pdf', 'source_page': 1}, {'source_file': 'The-Indian-Contract-Act-1872.pdf', 'source_page': 25}, {'source_file': 'The-Indian-Contract-Act-1872.pdf', 'source_page': 7}, {'source_file': 'The-Indian-Contract-Act-1872.pdf', 'source_page': 19}]
