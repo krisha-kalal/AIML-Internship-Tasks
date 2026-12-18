@@ -1,10 +1,55 @@
 # Query Rewriting and Multi-Query Retrieval
 
-## Query Rewriting
+## Query Transformation
+
+By using optimized chunking, hybrid search, reranking, embeddings, and metadata filtering, the retrieval pipeline becomes solid, but there is one variable which can't be controlled yet: **the query**. 
+
+Users ask vague questions, use pronouns that reference earlier turns, combine multiple questions into one, or phrase things differently than the documents do. Query transformation rewrites the input before it hits retrieval so the search layer receives a clean, precise, well-scoped question.
+
+### The 4 Transformation Techniques
+
+1. Query Rewriting
 
 Query rewriting in search refers to modifying a user query before it reaches the server. The intention behind this is to turn the original query into a better, more structured version that matches the language used in the datasets and knowledge bases.
 
 Query rewriting involves changing the structure or wording of the search query to retrieve more relevant documents.
+
+**Example:**
+User asks: What about that pricing change?
+Rewritten: What is the current pricing policy for SaaS subscriptions?
+
+This resolves vague language and pronouns. It is the single most impactful transformation for conversational interfaces where users assume shared context.
+
+2. Query Expansion
+
+Generate 2 to 3 alternate phrasings of the same question to increase retrieval recall.
+
+**Example:**
+Original: What is our parental leave policy?
+Expansions: maternity and paternity leave rules / time off for new parents / family leave entitlement
+
+Run retrieval on all variants and merge results before reranking. This catches documents that use different terminology than the user.
+
+3. Query Decomposition
+
+Break a complex multi-part question into separate sub-queries. Retrieve for each independently, then combine context for generation.
+
+**Example:**
+Original: How do refunds work and what is the escalation process?
+Sub-queries: refund policy and process / escalation process for support issues
+
+This prevents retrieval from averaging across unrelated intents and returning mediocre chunks for both.
+
+4. Contextual Resolution
+
+In multi-turn conversations, the latest message often lacks context. Use conversation history to resolve references before searching.
+
+**Example:**
+Turn 1: Tell me about our remote work policy.
+Turn 2: What about for contractors?
+Resolved query: Remote work policy for contractors.
+
+Without resolution, turn 2 searches for what about for contractors and returns nothing useful.
 
 ## Rewrite-Retrieve-Read
 
@@ -29,9 +74,7 @@ An LLM is used to generate multiple search queries. These search queries can the
 5. Remove duplicate documents to get a unique collection of results.
 
 **Example:**
-
 Original question: "How does machine learning work?"
-
 Generated queries:
 - What are the basic principles of machine learning?
 - How do machine learning algorithms learn from data?
@@ -46,9 +89,7 @@ Step-back prompting uses an LLM to convert a specific question into a broader qu
 Instead of directly searching for a detailed question, the system first asks a more general question to retrieve useful background information.
 
 **Example:**
-
 Original question: "Why does increasing the learning rate make my neural network training unstable?"
-
 Step-back question: "How does the learning rate affect neural network training and optimization?"
 
 Both questions can be used for retrieval, and their results can be combined to provide the LLM with specific and general context.
@@ -86,7 +127,6 @@ Documents appearing near the top of multiple lists receive higher combined score
 Instead of asking an LLM to return multiple queries as plain text, structured output can be used to generate queries in a predefined format. This makes the output easier to access and process programmatically.
 
 **Example:**
-
 ```python
 from pydantic import BaseModel, Field
 class SearchQueries(BaseModel):
@@ -94,9 +134,7 @@ class SearchQueries(BaseModel):
         description="Focused search queries generated from the user question."
     )
 query_model = model.with_structured_output(SearchQueries)
-result = query_model.invoke(
-    "Generate focused search queries for: How does RAG work?"
-)
+result = query_model.invoke("Generate focused search queries for: How does RAG work?")
 for query in result.queries:
     print(query)
 ```
