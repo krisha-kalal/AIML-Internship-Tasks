@@ -1,6 +1,6 @@
 # Mini Project: Document Q&A Bot
 
-A Retrieval-Augmented Generation (RAG) chatbot built with **LangChain**, **ChromaDB**, **Hugging Face**, **Groq**, and **Streamlit**. This application allows users to ask natural language questions about specific local documents and web pages through an interactive chat interface.
+A Retrieval-Augmented Generation (RAG) chatbot built with **LangChain**, **ChromaDB**, **Hugging Face**, **Groq**, **Streamlit**, and **LangSmith**. This application allows users to ask natural language questions about specific local documents and web pages through an interactive chat interface.
 
 To prevent hallucinations, the bot is strictly grounded in the provided knowledge base—if an answer cannot be found in the source material, it explicitly responds with *"I don't know"*.
 
@@ -11,7 +11,7 @@ To prevent hallucinations, the bot is strictly grounded in the provided knowledg
 The project is cleanly separated into two distinct layers so that the AI logic and the user interface remain modular and easy to maintain:
 
 * **`main.py` (Backend RAG Pipeline):** Handles data ingestion, text chunking, local vector embeddings, persistent vector storage, semantic retrieval, and LLM response generation.
-* **`app.py` (Frontend Streamlit UI):** Provides a ChatGPT-style conversational interface that manages user sessions, caches the heavy AI pipeline for fast responses, and displays answers alongside collapsible source citations.
+* **`app.py` (Frontend Streamlit UI):** Provides a ChatGPT-style conversational interface that manages user sessions, caches the AI pipeline for fast responses, and displays answers alongside collapsible source citations.
 
 ---
 
@@ -25,13 +25,19 @@ The backend file encapsulates the entire Retrieval-Augmented Generation workflow
 
 ### 2. Local Embeddings & Persistent Vector Store
 * **Vectorization:** Uses a local Hugging Face embedding model (`all-MiniLM-L6-v2`) to convert text chunks into dense numerical vectors that capture semantic meaning.
-* **Persistent Storage:** Checks if a local `./chroma_db` directory already exists on disk. If found, it loads the pre-computed database instantly; otherwise, it embeds the chunks and saves them locally to avoid redundant processing and duplicate entries on future runs.
+* **Persistent Storage:** Uses a local `./chroma_db` directory to store document embeddings. The database is loaded if it already exists; otherwise, the documents are embedded and stored locally to avoid redundant processing on future runs.
 * **Semantic Retriever:** Configures ChromaDB as a retriever that fetches the top 4 most relevant document chunks for any user query.
 
 ### 3. Guardrailed Prompting & LCEL Chain
-* **Strict Grounding:** Uses a structured prompt template instructing the model (`openai/gpt-oss-120b` via Groq) to answer questions *solely* from the retrieved context. If the information is missing, it outputs *"I don't know"* and suppresses source citations.
+* **Strict Grounding:** Uses a structured prompt template instructing the model (`openai/gpt-oss-120b` via Groq) to answer questions *solely* from the retrieved context. If the information is missing, it outputs *"I don't know"*.
 * **LangChain Expression Language (LCEL):** Connects the retriever, document formatter, user question, prompt template, LLM, and output parser into a single seamless pipeline.
-* **Query Execution (`ask_question`):** Takes a user's question, invokes the retriever and RAG chain, extracts clean metadata (source file or URL, plus 1-indexed PDF page numbers), and returns both the final answer and structured source references.
+* **Query Execution (`ask_question`):** Takes a user's question, invokes the retriever and RAG chain, extracts source metadata (source file or URL, plus 1-indexed PDF page numbers), and returns both the final answer and structured source references.
+
+### 4. LangSmith Tracing & Monitoring
+* **Automatic Tracing:** Integrates LangSmith with LangChain using environment variables to automatically capture RAG pipeline executions.
+* **Project Tracking:** Uses the `LANGSMITH_PROJECT` variable to organize chatbot traces under the `Document-QA-Bot` project.
+* **Execution Visibility:** Records chain runs, including retriever operations, prompt inputs, model calls, and generated outputs, making it easier to inspect and debug the RAG workflow.
+* **Trace Inspection:** Allows individual runs to be viewed in the LangSmith dashboard to understand how questions are processed and answers are generated.
 
 ---
 
@@ -50,15 +56,19 @@ Because Streamlit re-executes the entire script from top to bottom on every user
 ### 3. Interactive Query & Citation Display
 * **Chat Input:** Renders a pinned chat input bar at the bottom of the interface where users can submit questions.
 * **Loading Feedback:** Displays a visual loading spinner while the backend retrieves context and waits for the Groq LLM to generate a response.
-* **Collapsible Sources:** Attaches an expandable *"View Sources"* dropdown beneath assistant responses, neatly displaying the origin file or URL and exact page number without cluttering the chat window.
+* **Collapsible Sources:** Attaches an expandable *"View Sources"* dropdown beneath assistant responses, displaying the origin file or URL and page number when available.
 
 ---
 
 ## Setup & Usage
 
-1. **Environment Variables:** Create a `.env` file in the project root and add your `GROQ_API_KEY`.
-2. **Project Files:** Ensure `main.py`, `app.py`, and your target PDF file are placed in the same working directory.
-3. **Launch the App:** Start the Streamlit server from your terminal by running `streamlit run app.py` and open the local URL in your browser.
+1. **Install Dependencies:** Install the required packages, including LangChain integrations, Streamlit, and LangSmith.
+2. **Environment Variables:** Create a `.env` file in the project root.
+3. **Project Files:** Ensure `main.py`, `app.py`, and your target PDF file are placed in the same working directory.
+4. **Launch the App:** Start the Streamlit server from your terminal by running:
+5. **View Traces:** Open the LangSmith dashboard and select the `Document-QA-Bot` project to inspect the recorded runs and execution traces.
+
+**Note:** Keep API keys in `.env` and add `.env` to `.gitignore`. Never commit API keys to GitHub.
 
 ---
 
