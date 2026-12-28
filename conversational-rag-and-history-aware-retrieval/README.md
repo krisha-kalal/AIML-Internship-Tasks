@@ -10,6 +10,8 @@ Unlike basic RAG, which processes each question independently, Conversational RA
 
 History-aware retrieval uses previous messages to understand the current question before searching the vector store.
 
+In, history-aware RAG, there's one crucial extra step called query reformulation. It is the step where an LLM rewrites a follow-up question using prior chat turns into a standalone search query before hitting your retriever.
+
 ### Why history matters?
 
 Consider this conversation:
