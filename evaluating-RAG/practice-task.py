@@ -48,13 +48,7 @@ model = ChatOllama(model="llama3.2")
 
 groq_base_url = "https://" + "api." + "groq.com" + "/openai/v1"
 client = AsyncOpenAI(api_key=os.getenv("GROQ_API_KEY"), base_url=groq_base_url)
-llm = llm_factory(
-    "openai/gpt-oss-120b",
-    provider="openai",
-    client=client,
-    mode=instructor.Mode.MD_JSON,
-    max_tokens=8192,
-)
+llm = llm_factory("openai/gpt-oss-120b", provider="openai", client=client, mode=instructor.Mode.MD_JSON, max_tokens=8192)
 faithfulness_scorer = Faithfulness(llm=llm)
 
 hits = 0
@@ -84,7 +78,7 @@ for i,j in enumerate(questions, start=1):
     ]
     response = model.invoke(msgs).content
 
-    print(f"Question {i}: {q}")
+    print(f"\n\nQuestion {i}: {q}")
     print(f"Expected Page: {ep}\nRetrieved Pages: {retrieved_pages}\nHit: {is_hit}")
     print(f"Answer: {response}")
     grade = input("Mark answer (r=right, w=wrong):").strip().lower()
